@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Which query came first? · Knolo field notes</title>
+<style>
+*{box-sizing:border-box}body{--ink:#142e39;--muted:#446272;--teal:#075e55;--red:#a7351d;--line:#c3cfcb;
+color:var(--ink);background:#eff1ea;margin:0;font:16px/1.5 system-ui,sans-serif}
+main{max-width:1080px;margin:auto;padding:0 clamp(14px,3vw,38px) 35px}
+header,footer,.row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+header,footer{padding:18px 0}header{border-bottom:1px solid var(--line)}
+.lab,.tag,header,footer,code,pre,output,select{font:600 .79rem/1.5 ui-monospace,monospace}
+.lab,header,.tag,footer{text-transform:uppercase;letter-spacing:.08em}.tag,.lab{color:var(--muted)}
+header b{display:inline-flex;align-items:center;gap:10px}
+header b:before{content:"";width:17px;height:17px;border:3px solid var(--teal);border-radius:50%;background:conic-gradient(var(--teal) 27%,transparent 27%)}
+h1,h2,p{margin:0}h1,h2,.big{font:normal clamp(2rem,5.6vw,4rem)/1.05 Georgia,serif;letter-spacing:-.04em}
+h1{margin:28px 0 10px}h2,.big{font-size:clamp(1.8rem,3.5vw,2.55rem)}
+.intro{max-width:67ch;color:var(--muted);margin-bottom:20px}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+button,select{background:#fffefa;border:1px solid #b5c6c3;color:var(--ink);border-radius:6px;padding:9px 13px;
+font:600 .88rem/1.4 system-ui,sans-serif;cursor:pointer;max-width:100%}
+button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:white}
+button:hover{border-color:var(--teal);box-shadow:inset 0 -3px #80c8ab}
+:focus-visible{outline:3px solid #ae420e;outline-offset:3px}
+.split{display:grid;grid-template-columns:minmax(0,1.53fr) minmax(0,1fr);gap:14px}
+article,aside,section{background:#fffefa;border:1px solid var(--line);border-radius:12px;padding:clamp(15px,2.2vw,26px);min-width:0}
+article{display:flex;flex-direction:column}
+h2{margin-top:10px}#interval{font:600 1.2rem/1.35 ui-monospace,monospace;color:var(--teal);margin:6px 0 12px}
+#plot{position:relative;padding:10px 0 12px;margin:4px 0 8px}
+.track{margin:24px 23px 32px;height:8px;position:relative;background:#e7ece6;border-radius:6px}
+.axis,.band,.point,.tick{position:absolute}
+.band{top:-5px;height:18px;background:var(--teal);min-width:3px;border-radius:5px}
+.axis{height:44px;top:-18px;border-left:2px dotted var(--ink)}
+.tick{font:600 .76rem monospace;transform:translateX(-50%);top:26px}
+.point{top:-4px;background:#fffefa;width:16px;height:16px;border-radius:100%;transform:translateX(-50%);border:4px solid var(--red)}
+.small{font-size:.88rem;color:var(--muted)}
+#raw{color:var(--red)}.pad{margin:12px 0 4px}
+#explain{min-height:3em}
+aside{background:#153440;color:#fffefa;border-color:#153440}
+aside .lab{color:#9adece}aside .small{color:#c6dadd}
+table{border-collapse:collapse;width:100%;text-align:left;font-size:.9rem;margin:12px 0;font-variant-numeric:tabular-nums}
+th,td{border-bottom:1px solid #d9e1dd;padding:9px 1px}th:not(:first-child),td:not(:first-child){text-align:right}
+aside td,aside th{border-color:#42606b}aside th{color:#b9dcd4;font-size:.8rem}aside td{font-family:ui-monospace,monospace}
+input[type=range]{display:block;width:100%;margin:12px 0;accent-color:#f8ab78}output{font-size:1rem;color:#ffbe94}
+#adjust{border-top:1px solid #52707c;padding-top:16px;margin-top:18px}
+section{margin-top:14px}details{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+summary{cursor:pointer;font-weight:600}pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0 0;background:#f1f3ed;padding:14px;font-weight:400}
+#notes{max-width:80ch}#notes p{margin-top:14px}#notes p[lang=uk]{padding-left:14px;border-left:3px solid #d9a68b}
+#kicker{margin-top:auto;padding-top:16px}.facts{font-weight:650;margin-top:10px}
+[hidden]{display:none!important}
+@media(max-width:770px){.split{grid-template-columns:1fr}header,.lab,footer{font-size:.71rem}nav button{padding:8px 10px;font-size:.78rem}
+.tableWrap{overflow:auto}th,td{font-size:.8rem}#explain{min-height:0}}
+</style>
+<main>
+<header><b>Knolo / field notes</b><span>Local clock lab · 01</span></header>
+<h1>Which query came first?</h1>
+<p class="intro">Two records arrive from offline agents. The stamps suggest A came first. Compare the clocks before you sort the records.</p>
+<nav aria-label="Choose a scenario" id="cases"></nav>
+<div class="split">
+<article>
+<div class="row"><span class="lab">Corrected gap · B minus A</span><span id="raw" class="lab"></span></div>
+<div aria-live="polite" aria-atomic="true"><h2 id="answer"></h2><p id="interval"></p></div>
+<div id="plot" aria-hidden="true">
+<div class="row small"><b>← B earlier</b><b>A earlier →</b></div>
+<div class="track"><div class="band"></div><div class="axis"></div><div class="point"></div></div>
+<div class="row small"><span style="color:#075e55">━ Corrected range</span><span style="color:#a7351d">○ Recorded gap</span></div>
+</div>
+<p id="explain"></p><p class="small" id="kicker"></p>
+</article>
+<aside>
+<div class="row"><span class="lab">Clock comparisons</span><span class="lab">ms</span></div>
+<p class="small pad">Correction on the right minus correction on the left, including both limits.</p>
+<div id="links"></div>
+<div id="adjust">
+<div class="row"><label for="limit">Hub → field ceiling</label><output for="limit" id="now"></output></div>
+<input type="range" min="-27" max="-14" step="1" id="limit">
+<p class="small">Try −20 ms. Move one more tick to see the ordering change.</p>
+</div>
+<p id="model" class="small pad"></p>
+</aside>
+</div>
+<section>
+<div class="row"><span class="lab">Check the conclusion</span><span class="tag" id="checked"></span></div>
+<p class="facts" id="why"></p><div class="tableWrap" id="vectors"></div>
+<div class="small" id="sensitivity"></div>
+<details><summary>Trace and mathematical certificate</summary><pre id="proof"></pre></details>
+</section>
+<section>
+<div class="row"><label for="topic" class="lab">Read the field guide · EN / UK</label><select id="topic"></select></div>
+<div id="notes"></div>
+<details><summary>Saved Knolo citation</summary><p class="small pad">Precomputed at release. Run npm test to verify the pack and replay every query locally. The citation covers retrieval of this section. The calculation above uses the displayed assumptions.</p><pre id="source"></pre></details>
+</section>
+<footer><span>Cedarloop Data AI · Apache 2.0</span><span>No network · integer milliseconds</span></footer>
+</main>
+<script>
+const {cases,observations} = {"cases":{"bridge":{"a":["desk",100],"b":["field",112],"links":[["desk","hub",5,8],["hub","field",-27,-22],["desk","field",-24,15]]},"overlap":{"a":["desk",100],"b":["field",112],"links":[["desk","hub",5,8],["hub","field",-27,-18],["desk","field",-24,15]]},"touch":{"a":["desk",100],"b":["field",112],"links":[["desk","hub",5,8],["hub","field",-27,-20],["desk","field",-24,15]]},"clash":{"a":["desk",100],"b":["field",112],"links":[["desk","hub",5,8],["hub","field",-27,-22],["desk","field",-13,15]]},"apart":{"a":["desk",100],"b":["field",112],"links":[["desk","hub",5,8]]},"shared":{"a":["desk",100],"b":["desk",112],"links":[]},"sharedPair":{"a":["reader",1798265156849],"b":["reader",1798265157188],"links":[]},"fieldPair":{"a":["desk",1798265156849],"b":["field",1798265157188],"links":[["desk","hub",5,8],["hub","field",-360,-340]]}},"observations":["2026-12-26T06:05:56.849Z","2026-12-26T06:05:57.188Z"]}
+// SPDX-License-Identifier: Apache-2.0
+// All times in integer ms. A correction is added to a local reading.
+// Paths are sequences of [zero-based row index, +1 for upper / -1 for lower].
+function requireThat(ok, why) {
+  if (!ok) throw new TypeError(why)
+}
+
+const integer = (v, limit) => Number.isSafeInteger(v) && Math.abs(v) <= limit
+const tuple = (v,n) => Array.isArray(v) && v.length === n
+const isId = v => typeof v === 'string' && /^[A-Za-z][A-Za-z0-9_-]{0,31}$/.test(v)
+
+function prepare(data) {
+  requireThat(data && Object.keys(data).sort().join(',') === 'a,b,links', 'Expected a, b and links')
+  const {a,b,links} = data
+  for (const event of [a,b]) {
+    requireThat(tuple(event,2) && isId(event[0]) && integer(event[1],1e14),'Bad clock or event time')
+  }
+  requireThat(Array.isArray(links) && links.length <= 128,'Expected at most 128 links')
+  const names = new Set([a[0],b[0]])
+  const edges = []
+  for (const [i,row] of links.entries()) {
+    requireThat(tuple(row,4),'Bad link shape')
+    const [u,v,lo,hi] = row
+    requireThat(isId(u) && isId(v) && integer(lo,1e9) && integer(hi,1e9) && lo <= hi,
+      'Bad clock or link bounds in row '+i)
+    names.add(u).add(v)
+    edges.push({u,v,w:hi,ref:[i,1]}, {u:v,v:u,w:lo === 0 ? 0 : -lo,ref:[i,-1]})
+  }
+  requireThat(names.size <= 32,'Expected at most 32 clocks')
+  return {names:[...names], edges, start:a[0], end:b[0], raw:b[1]-a[1]}
+}
+
+// Bellman-Ford with either one source or a virtual source to every clock.
+// The latter catches conflicts even in a disconnected component.
+function distances({names,edges}, source) {
+  const d = new Map(names.map(v=>[v,source === undefined || v === source ? 0 : Infinity]))
+  const prev = new Map()
+  let last
+  for (let round=0; round<names.length; round++) {
+    last = undefined
+    for (const edge of edges) {
+      const {u,v,w} = edge
+      const bound = d.get(u)+w
+      if (bound < d.get(v)) {
+        d.set(v,bound)
+        prev.set(v,edge)
+        last = v
+      }
+    }
+    if (!last) return {d,prev}
+  }
+  for (let i=0; i<names.length; i++) last = prev.get(last).u
+  const cycle = []
+  let p = last
+  do {
+    const edge = prev.get(p)
+    cycle.push(edge.ref)
+    p = edge.u
+  } while (p !== last)
+  return {cycle:cycle.reverse()}
+}
+
+function path(prev, end) {
+  const out = []
+  for (let v=end; prev.has(v); v=prev.get(v).u) out.push(prev.get(v).ref)
+  return out.reverse()
+}
+
+function classify(lo, hi) {
+  if (lo > 0) return 'a-first'
+  if (hi < 0) return 'b-first'
+  if (lo === hi) return 'same-tick'
+  if (lo === 0) return 'a-or-tie'
+  if (hi === 0) return 'b-or-tie'
+  return 'either'
+}
+
+function solve(input) {
+  const graph = prepare(input)
+  const {start,end,raw,names} = graph
+  const all = distances(graph)
+  if (all.cycle) return {order:'conflict',cycle:all.cycle}
+  const upper = distances(graph,start)
+  if (!Number.isFinite(upper.d.get(end))) {
+    // Shift the whole component of B by any amount. All its internal
+    // differences are preserved. A unit separation suffices to show both orders.
+    const shifted = names.filter(v=>!Number.isFinite(upper.d.get(v)))
+    const witness = gap => {
+      const move = gap-raw-all.d.get(end)+all.d.get(start)
+      return names.map(v=>all.d.get(v)+(shifted.includes(v)?move:0))
+    }
+    return {order:'unbounded',shifted,early:witness(-1),late:witness(1)}
+  }
+  const lower = distances(graph,end)
+  function endpoint({d,prev},target,gap) {
+    const correction = names.map(v=>Number.isFinite(d.get(v)) ? d.get(v)-d.get(start) : all.d.get(v))
+    return {gap,correction,path:path(prev,target)}
+  }
+  const min = endpoint(lower,start,raw-lower.d.get(start))
+  const max = endpoint(upper,end,raw+upper.d.get(end))
+  return {order:classify(min.gap,max.gap),min,max}
+}
+
+function clockNames(input) { return prepare(input).names }
+
+// Proof checker. No graph search. It re-reads the original inequalities,
+// sums the two chains and checks that both claimed extremes are attainable.
+function verify(input,proof) {
+  const {names,start,end,raw} = prepare(input)
+  const {links} = input
+  const check = ok=>requireThat(ok,'Invalid order certificate')
+  function witness(vector,gap) {
+    check(tuple(vector,names.length) && vector.every(v=>integer(v,4e14)))
+    const x = new Map(names.map((v,i)=>[v,vector[i]]))
+    for (const [u,v,lo,hi] of links) {
+      const delta = x.get(v)-x.get(u)
+      check(lo <= delta && delta <= hi)
+    }
+    check(raw+x.get(end)-x.get(start) === gap)
+  }
+  function total(chain,from,to) {
+    check(Array.isArray(chain) && chain.length <= names.length)
+    let pos = from, sum = 0, first
+    for (const ref of chain) {
+      check(tuple(ref,2))
+      const [i,dir] = ref
+      check(Number.isInteger(i) && i >= 0 && i < links.length && (dir===1 || dir===-1))
+      const [u,v,lo,hi] = links[i]
+      const tail = dir===1 ? u : v
+      if (first===undefined) first = tail
+      check(pos===undefined || pos===tail)
+      pos = dir===1 ? v : u
+      sum += dir===1 ? hi : -lo
+    }
+    check(pos===(to ?? first))
+    return sum
+  }
+  if (proof.order==='conflict') {
+    check(total(proof.cycle)<0)
+  } else if (proof.order==='unbounded') {
+    check(Array.isArray(proof.shifted))
+    const moves = new Set(proof.shifted)
+    check(moves.size === proof.shifted.length && proof.shifted.every(v=>names.includes(v)))
+    check(moves.has(end) && !moves.has(start))
+    for (const [u,v] of links) check(moves.has(u)===moves.has(v))
+    witness(proof.early,-1)
+    witness(proof.late,1)
+  } else {
+    const {min,max} = proof
+    check(min.gap===raw-total(min.path,end,start))
+    check(max.gap===raw+total(max.path,start,end))
+    witness(min.correction,min.gap)
+    witness(max.correction,max.gap)
+    check(min.gap<=max.gap && proof.order===classify(min.gap,max.gap))
+  }
+  return true
+}
+
+// Leave a row out, recompute and check the entire certificate. This tests
+// sensitivity to that single observation, without assuming it is erroneous.
+function withoutEach(input) {
+  prepare(input)
+  return input.links.map((_,i)=>{
+    const subset = {...input,links:input.links.filter((_,j)=>i!==j)}
+    const result = solve(subset)
+    verify(subset,result)
+    return {row:i,order:result.order,...(result.min ? {bounds:[result.min.gap,result.max.gap]} : {})}
+  })
+}
+
+// SPDX-License-Identifier: Apache-2.0
+// This allowlist is the only search text sent to the MCP server.
+const topics = Object.freeze({
+  offset: ['clock correction','Clock correction','поправка годинника'],
+  chain:  ['relay bounds','Relay bounds','проміжна станція'],
+  loose:  ['two timelines','Two timelines','обидва порядки'],
+  tie:    ['zero boundary','Zero boundary','одна позначка'],
+  clash:  ['impossible loop','Impossible loop','суперечливі виміри'],
+  split:  ['missing bridge','Missing bridge','бракує зв’язку'],
+  scope:  ['receipt scope','Receipt scope','межі квитанції']
+})
+
+function keysFor(proof) {
+  const byOrder = {
+    conflict:['clash'], unbounded:['split'], either:['chain','loose'],
+    'same-tick':['tie'],'a-or-tie':['chain','tie'],'b-or-tie':['chain','tie'],
+    'a-first':['chain'],'b-first':['chain']
+  }
+  return ['offset',...byOrder[proof.order],'scope']
+}
+
+const guide = {"offset":{"note":"## Clock correction · поправка годинника\n\nTake the recorded time and add the correction for that clock. A slow clock needs a positive correction. A fast clock needs a negative one. Compare corrected B minus corrected A. A negative gap puts B first. A positive gap puts A first. A common correction cancels from the difference.\n\nUse one constant correction per clock only over a period where that assumption is justified. Split the clock into separate identifiers at a reset or step. Include all relevant uncertainty, including resolution, in the model. If a fixed correction cannot describe it, withhold the conclusion.\n\nДо позначки повільного годинника додаємо додатну поправку. Від виправленого часу B віднімаємо виправлений час A. Від’ємний результат означає, що B була першою. Після переведення годинника потрібен окремий ідентифікатор.\n","query":"clock correction","objectId":"sha256-b8b3a72eccdaeedc0b7371fffbaa2b67e7d1c73c04a0244b2a669992f54d6ba7","cite":{"version":"knolo-verified-answer-v1","bundleSha256":"sha256-80989f743a3c38254140c71baccadd937201cb32bc1696e2a252b044d9c5c87b","pack":{"byteSha256":"29d592e6a2665ad75e3397e34ec77a7538b4455798f91a6f4265df8159395e7a","stateRoot":"sha256-a49f65e05ecadd258d12f46ec802c302e64c23179f76e56596750ee08a40a395"}}},"chain":{"note":"## Relay bounds · проміжна станція\n\nA link from X to Y bounds the correction of Y minus that of X. Reverse the link by negating both endpoints and swapping them. Add bounds along one route. Every route constrains the same difference. Intersect them, keeping the greatest lower and least upper bound.\n\nSuppose desk to hub gives [5, 8] and hub to field gives [−27, −22]. Together they imply [−22, −14]. A direct reading of [−24, 15] allows both orders on its own. The tighter route plus the raw gap of 12 gives [−10, −2]. B comes first. Dropping either relay link loses that conclusion.\n\nУздовж шляху межі додаються. Для різних шляхів беремо перетин. Прямий вимір надто широкий, проте через станцію виходить від −10 до −2 мс. Отже, B випереджає A принаймні на 2 мс.\n","query":"relay bounds","objectId":"sha256-fe4e2ae0b9b33ed9f1cb53428670c5e4d0c1b9868ec3d704ef799a76a24d4d3c","cite":{"version":"knolo-verified-answer-v1","bundleSha256":"sha256-19c604336b6fc1ba6baa3c7de1b66f6d97a10d443a32a961d9cb8f0717c7b475","pack":{"byteSha256":"29d592e6a2665ad75e3397e34ec77a7538b4455798f91a6f4265df8159395e7a","stateRoot":"sha256-a49f65e05ecadd258d12f46ec802c302e64c23179f76e56596750ee08a40a395"}}},"loose":{"note":"## Two timelines · обидва порядки\n\nChange just the hub to field upper bound to −18. The corrected gap now runs from −10 to 2. Give two complete explanations. In desk, hub, field order, corrections [0, 5, −22] put B first. Corrections [0, 8, −10] put A first. Check every observation in both explanations.\n\nFor a raw gap of 12 the deciding correction difference is −12. Ask whether field minus desk is strictly below or strictly above that threshold. A midpoint or majority vote cannot settle the order. Do not average measurements that express guaranteed bounds.\n\nЯкщо межі охоплюють і додатні, і від’ємні значення, покажіть два узгоджені набори поправок. Запитайте, по який бік від −12 мс лежить різниця поправок. Середнє значення не дає відповіді.\n","query":"two timelines","objectId":"sha256-5106d544f3dcec0db588da26b9e171a79e7195e1c54a5d3cb87e2a73c151511a","cite":{"version":"knolo-verified-answer-v1","bundleSha256":"sha256-ffd555cb3279c3dd23f7135f99f2f4393a3035ebf589fdefff579f4059377c5c","pack":{"byteSha256":"29d592e6a2665ad75e3397e34ec77a7538b4455798f91a6f4265df8159395e7a","stateRoot":"sha256-a49f65e05ecadd258d12f46ec802c302e64c23179f76e56596750ee08a40a395"}}},"tie":{"note":"## Zero boundary · одна позначка\n\nWith a hub to field upper bound of −20, the corrected gap spans [−10, 0]. B may precede A or share its tick. Say “B is no later than A” and keep the possibility of equality. The statement “B came first” goes too far.\n\nEven a singleton [0, 0] establishes only equal modeled ticks. Coarse timestamps can conceal a sequence within that tick. A screen can sort equal entries by a stable display key if it makes clear that the tie remains.\n\nКоли можливий нуль, строга нерівність потребує додаткових даних. Для меж від −10 до 0 скажіть «B відбулася не пізніше за A». Однакові мілісекундні позначки не встановлюють фізичної одночасності.\n","query":"zero boundary","objectId":"sha256-93469b74cc7a757464b65e6ee18409ca7b2ecbe5896077bc3415a7fa8e0c118d","cite":{"version":"knolo-verified-answer-v1","bundleSha256":"sha256-02a1199bcea61bcc1e8136a1a8c97ba011ab053596372e95e270a827bdf526db","pack":{"byteSha256":"29d592e6a2665ad75e3397e34ec77a7538b4455798f91a6f4265df8159395e7a","stateRoot":"sha256-a49f65e05ecadd258d12f46ec802c302e64c23179f76e56596750ee08a40a395"}}},"clash":{"note":"## Impossible loop · суперечливі виміри\n\nRead each upper bound as a limit on one step. A closed walk returns to the same clock, so the steps must sum to zero in any real assignment. If even their upper limits add to a negative number, no assignment satisfies the observations.\n\nA route through the hub caps field minus desk at −14. A direct lower bound of −13 caps the reverse step at 13. The loop gives 8 − 22 + 13 = −1. Report the three rows and check units, direction and clock resets. Removing a row for diagnosis never establishes which instrument erred.\n\nЗамкнений шлях має нульову суму поправок. Якщо сума навіть верхніх меж від’ємна, виміри несумісні. Перевірте одиниці, напрям і зміни часу. Не призначайте винного за одним циклом.\n","query":"impossible loop","objectId":"sha256-9c706d1de99b154d983cd09b2aeff77a2e094da91c7bf58cb1131aabf7de72d0","cite":{"version":"knolo-verified-answer-v1","bundleSha256":"sha256-e7be9a197c46ce9e8e5557c01689ad92802153efae5aa3dff82edc309e40960a","pack":{"byteSha256":"29d592e6a2665ad75e3397e34ec77a7538b4455798f91a6f4265df8159395e7a","stateRoot":"sha256-a49f65e05ecadd258d12f46ec802c302e64c23179f76e56596750ee08a40a395"}}},"split":{"note":"## Missing bridge · бракує зв’язку\n\nIf the field clock is isolated, all clocks in its group can slide together by any distance. Every internal comparison remains true. Even a difference of several days between the records would leave either order possible under these assumptions.\n\nRequest one bounded comparison joining the two groups, valid for the observation period. It makes the range finite. Whether it resolves the order depends on its precision. Keep a missing link distinct from a measured difference of zero.\n\nУсю відокремлену групу можна зсунути на довільний час. Потрібен хоча б один вимір між групами. Він дасть скінченні межі, хоча порядку подій може не визначити.\n","query":"missing bridge","objectId":"sha256-614bf2bdc6b0a0eb6cfe85d21aa480c904a1aaf207f822b5bb1ace854f4c4dc7","cite":{"version":"knolo-verified-answer-v1","bundleSha256":"sha256-ec55b08ae502b86baa7ab266611a3524af6508664fda97dca6d95ba3d9bc2225","pack":{"byteSha256":"29d592e6a2665ad75e3397e34ec77a7538b4455798f91a6f4265df8159395e7a","stateRoot":"sha256-a49f65e05ecadd258d12f46ec802c302e64c23179f76e56596750ee08a40a395"}}},"scope":{"note":"## Receipt scope · межі квитанції\n\nVerify each bundle with its own image before citing retrieval. Then treat the recorded creation time as an observation. Record the origin of the calibration separately. The two names a reviewer assigns to clocks are modeling choices. Different records can share a clock and one device can change its time base.\n\nOrder here refers only to the modeled creation ticks. A search may have started earlier. A result may have reached a person later. To claim that one agent relied on another, seek a documented handoff such as a reference to the earlier output in the next input.\n\nКвитанція дає змогу перевірити пошук. Для звірки часу потрібні окремі дані. Навіть якщо черговість створення записів відома, залежність другого запиту від першого потребує свідчення передавання результату.\n","query":"receipt scope","objectId":"sha256-41906084094c681c6393dd9a0faa3e935f2e307d1c2f8c8c83857ecb40fda4f3","cite":{"version":"knolo-verified-answer-v1","bundleSha256":"sha256-b3628992db9a6369b09029fc0e651964ca26c274651264b06bf8656b3983f404","pack":{"byteSha256":"29d592e6a2665ad75e3397e34ec77a7538b4455798f91a6f4265df8159395e7a","stateRoot":"sha256-a49f65e05ecadd258d12f46ec802c302e64c23179f76e56596750ee08a40a395"}}}}
+
+const el = id=>document.getElementById(id)
+const titles = {bridge:'Relay',overlap:'Both orders',touch:'Boundary',clash:'Conflict',
+  apart:'No bridge',sharedPair:'Real receipts',fieldPair:'Same pair, new model'}
+const titlesByOrder = {'a-first':'A came first','b-first':'B came first',
+  'a-or-tie':'A came no later','b-or-tie':'B came no later',
+  'same-tick':'Same tick',either:'Either could be first',conflict:'The readings conflict',unbounded:'No shared reference'}
+const words = {
+  'b-first':'Every allowed correction puts B before A. The direct comparison alone would leave the order open.',
+  'a-first':'The two events use one clock here. Adding the same correction to both readings leaves the gap unchanged.',
+  'b-or-tie':'B could have happened first or shared the same millisecond with A. A strictly earlier B is no longer guaranteed.',
+  either:'Two different sets of corrections fit every observation. One puts B first and the other puts A first.',
+  conflict:'Following a loop of clock differences must give zero. Even the largest allowed total on one loop is negative.',
+  unbounded:'The field clock can shift freely. No observed comparison joins it to the desk clock.'
+}
+function table(node,head,rows) {
+  node.replaceChildren()
+  if (!rows.length) return
+  const t = document.createElement('table')
+  for (const [i,row] of [head,...rows].entries()) {
+    const line = t.insertRow()
+    for (const value of row) {
+      const cell = document.createElement(i===0?'th':'td')
+      cell.textContent=value
+      if (i===0) cell.scope='col'
+      line.append(cell)
+    }
+  }
+  node.append(t)
+}
+function draw(raw,p) {
+  const plot=el('plot')
+  plot.hidden = !p.min
+  if (!p.min) return
+  const radius=Math.max(Math.abs(p.min.gap),Math.abs(p.max.gap),Math.abs(raw),1)
+  const place=n=>(50+48*n/radius)+'%'
+  const track=plot.querySelector('.track')
+  track.querySelectorAll('.tick').forEach(t=>t.remove())
+  for (const n of [-radius,0,radius]) {
+    const tick=document.createElement('span')
+    tick.className='tick'
+    tick.textContent=n
+    tick.style.left=place(n)
+    track.append(tick)
+  }
+  const band = plot.querySelector('.band')
+  band.style.left=place(p.min.gap)
+  band.style.width=(48*(p.max.gap-p.min.gap)/radius)+'%'
+  plot.querySelector('.point').style.left=place(raw)
+  plot.querySelector('.axis').style.left=place(0)
+  // A single tick can coincide exactly with the recorded time.
+  plot.querySelector('.point').style.background=p.min.gap===raw&&p.max.gap===raw?'#075e55':'#fffefa'
+}
+function readNote(key) {
+  el('topic').value=key
+  const {note,query,objectId,cite}=guide[key]
+  const nodes = note.trim().split(/\n\n+/).map((str,i,all)=>{
+    const para = document.createElement('p')
+    if (i===0) para.className='facts'
+    if (i===all.length-1) para.lang='uk'
+    para.textContent = str.replace(/^## /,'')
+    return para
+  })
+  el('notes').replaceChildren(...nodes)
+  el('source').textContent=JSON.stringify({file:key+'.receipt.json',query,objectId,cite},null,2)
+}
+let active, input
+const sumText=parts=>parts.map(n=>n<0?'('+n+')':n).join(' + ')
+function display() {
+  const proof=solve(input)
+  verify(input,proof)
+  const clocks=clockNames(input)
+  const diff=input.b[1]-input.a[1]
+  const type=proof.order
+  const isPair=active.endsWith('Pair')
+  el('now').value=el('limit').value+' ms'
+  el('answer').textContent=titlesByOrder[type]
+  el('raw').textContent='Recorded +'+diff+' ms'
+  el('interval').textContent=proof.min ? (proof.min.gap===proof.max.gap?proof.min.gap:
+    proof.min.gap+' to '+proof.max.gap)+' ms' : type==='conflict'?'No feasible range':'No finite bounds'
+  el('explain').textContent=words[type]
+  el('kicker').textContent=isPair ? 'offset.receipt.json and chain.receipt.json were created on the same machine. Recorded times in UTC are '+observations.join(' and ')+'.' :
+    'Synthetic query stamps · A on desk at 100 ms · B in the field at 112 ms.'
+  el('model').textContent=isPair ? (active==='sharedPair'?'Both real readings use the same clock. Select “Same pair, new model” to change only the clock assumptions.':
+    'What if these exact stamps came from separate clocks? These two calibration bounds are invented. Neither receipt has changed.') :
+    type==='unbounded'?'One clock group has no link to the other.':'All measurements are synthetic. The correction stays fixed over the two queries.'
+  draw(diff,proof)
+  const rows = input.links.map(([a,b,lo,hi])=>[a+' → '+b,lo,hi])
+  table(el('links'),['From → to','Low','High'],rows)
+  el('checked').textContent='✓ Proof checked locally'
+  const vec=[], desc=el('why')
+  const steps=chain=>chain.map(([i,d])=>d===1 ? input.links[i][3] : -input.links[i][2])
+  if (proof.min) {
+    const {min,max}=proof
+    vec.push(['Earliest B',...min.correction,min.gap])
+    if (max.gap!==min.gap) vec.push(['Latest B',...max.correction,max.gap])
+    desc.textContent='Largest gap · '+sumText([diff,...steps(max.path)])+' = '+max.gap+' ms. Each row gives one possible set of corrections.'
+  } else if (proof.cycle) {
+    const parts=steps(proof.cycle)
+    desc.textContent='Inconsistent loop · '+sumText(parts)+' = '+parts.reduce((a,b)=>a+b)+' ms. Recheck these measurements before ordering events.'
+  } else {
+    vec.push(['B first',...proof.early,-1],['A first',...proof.late,1])
+    desc.textContent='Shift the disconnected group together. Either row satisfies every observation.'
+  }
+  table(el('vectors'),['Example',...clocks,'Gap'],vec)
+  const leave=withoutEach(input)
+  const changed = leave.filter(r=>r.order!==type).map(r=>rows[r.row][0])
+  el('sensitivity').textContent=changed.length ? 'Omitting any one of these comparisons changes the verdict. '+changed.join('  /  ') :
+    input.links.length?'The verdict survives any single omission. The bounds can still change.':'There are no comparisons to omit.'
+  el('proof').textContent=JSON.stringify({input,clocks,proof,withoutOneObservation:leave},null,2)
+  readNote(isPair && active==='sharedPair'?'scope':keysFor(proof).at(-2))
+}
+function choose(key) {
+  active=key
+  input=structuredClone(cases[key])
+  for (const b of el('cases').children) b.setAttribute('aria-pressed',String(b.dataset.key===key))
+  const adjustable=['bridge','overlap','touch'].includes(key)
+  el('adjust').hidden=!adjustable
+  if (adjustable) el('limit').value=input.links[1][3]
+  display()
+}
+for (const [key,title] of Object.entries(titles)) {
+  const button=document.createElement('button')
+  button.textContent=title
+  button.dataset.key=key
+  button.onclick=()=>choose(key)
+  el('cases').append(button)
+}
+for (const [key,g] of Object.entries(guide)) el('topic').add(new Option(g.query,key))
+el('topic').onchange=e=>readNote(e.target.value)
+el('limit').oninput=e=>{input.links[1][3]=Number(e.target.value);display()}
+choose('bridge')
+</script>
+</html>

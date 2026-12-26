@@ -1,0 +1,8 @@
+{
+  "bridge": {"a":["desk",100],"b":["field",112],"links":[["desk","hub",5,8],["hub","field",-27,-22],["desk","field",-24,15]]},
+  "overlap": {"a":["desk",100],"b":["field",112],"links":[["desk","hub",5,8],["hub","field",-27,-18],["desk","field",-24,15]]},
+  "touch": {"a":["desk",100],"b":["field",112],"links":[["desk","hub",5,8],["hub","field",-27,-20],["desk","field",-24,15]]},
+  "clash": {"a":["desk",100],"b":["field",112],"links":[["desk","hub",5,8],["hub","field",-27,-22],["desk","field",-13,15]]},
+  "apart": {"a":["desk",100],"b":["field",112],"links":[["desk","hub",5,8]]},
+  "shared": {"a":["desk",100],"b":["desk",112],"links":[]}
+}
